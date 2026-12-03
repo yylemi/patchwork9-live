@@ -212,7 +212,10 @@ function buildGallery() {
       thumb.title = file;
       thumb.loading = 'lazy';
       thumb.draggable = true;
-      thumb.onclick = () => pasteFromGallery(src, 0.5, 0.5);         // click: paste in the middle
+      // click: paste in the middle of what you see, a bit scattered so pieces don't pile up exactly
+      thumb.onclick = () => pasteFromGallery(src,
+        (scrollX + windowWidth / 2) / width + random(-0.1, 0.1),
+        (scrollY + windowHeight / 2) / height + random(-0.1, 0.1));
       thumb.ondragstart = e => e.dataTransfer.setData('text/plain', src);
       grid.appendChild(thumb);
     }

@@ -50,11 +50,6 @@
          "multiple" lets you pick several PNGs at once.
          onchange runs once you have picked: it hands the files to sketch.js.
          value = '' empties the picker, so the same PNG can be added twice. -->
-    <label>Add PNG cutout (multiply)
-      <input type="file" accept="image/png" multiple
-             onchange="addPngs(this.files, cutouts, addRepeated); this.value = ''">
-    </label>
-    ·
     <label>Add PNG cutout (unique)
       <input type="file" accept="image/png" multiple
              onchange="addPngs(this.files, oneOffs, addOneOff); this.value = ''">
