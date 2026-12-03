@@ -1,15 +1,8 @@
 // ===============================================================
 // PATCHWORK 9 / COLLAGE
 //
-// Three cut-outs (a mountain, a valley, some trees) are pasted on a
-// white page, several times each, the way you would with scissors,
-// paper and glue. Where two pieces overlap, they MULTIPLY: you see
-// both at once, darker, like two slides held up to the light.
-//
-// One more piece is different: the cat. There is only one, and it is
-// pasted solid on top, like the last thing you glue down.
-//
-// The whole sketch is: load the PNGs, deal 9 pieces + the cat, draw them.
+// The page starts empty. Everyone pastes pictures from the gallery
+// onto one shared page, and moves them around together.
 // ===============================================================
 
 
@@ -17,39 +10,13 @@
 // 1. SETTINGS (change these numbers to change the collage)
 // ---------------------------------------------------------------
 
-// The cut-outs. To use other PNGs, put them in the cutouts folder
-// and write their names here.
-const FILES = ['cutouts/mountain.webp', 'cutouts/valley.webp', 'cutouts/trees.webp'];
-
-// The one-of-a-kind pieces: a second class of item. Each appears
-// exactly ONCE, and is pasted solid on top instead of multiplied.
-// WHY a separate list: the landscapes are the "paper" of the collage,
-// repeated and melting into each other. The cat is the subject. If it
-// were multiplied it would sink into the dark trees and disappear,
-// and three cats would make it a pattern, not a character.
-const ONE_OFFS = ['cutouts/cat.webp'];
-
 // How wide a one-of-a-kind piece is, as a share of the page width.
 const ONE_OFF_SIZE = 0.09;
-
-// How wide each copy is, as a share of the page width.
-// Three sizes = three copies of each PNG, so 3 x 3 = 9 pieces.
-// WHY different sizes: in a collage, pieces of the same size all
-// shout equally loud. Big, medium and small give the eye an order
-// to read them in. Add a number to this list to get more copies.
-// WHY not bigger: multiply darkens every overlap. Pieces as wide as
-// the page all pile up in the middle and it turns to black mud.
-const SIZES = [0.6, 0.4, 0.25];
 
 // How far a piece may be turned, in degrees, either way.
 // WHY so little: a piece glued by hand is never perfectly straight,
 // but a mountain turned 90 degrees stops being a mountain.
 const TILT = 8;
-
-// The faintest a piece may be (1 = solid, 0 = invisible).
-// WHY: lighter pieces look like thin tracing paper, darker ones
-// like thick paper. Mixed together they give depth.
-const FAINTEST = 0.5;
 
 // How big the page is, in windows (3 = 3 windows across and 3 down).
 const PAGE = 3;
@@ -58,21 +25,12 @@ const PAGE = 3;
 // ---------------------------------------------------------------
 // 2. THE THINGS WE REMEMBER
 // ---------------------------------------------------------------
-let cutouts = [];   // the 3 loaded landscape PNGs
-let oneOffs = [];   // the loaded one-of-a-kind PNGs (the cat)
 let pieces = [];    // every piece on the page: which PNG, where, how big, how tilted, how faint
 let held = null;    // the piece the mouse is carrying right now (null = none)
 
 // ---------------------------------------------------------------
 // 3. LOADING AND STARTING
 // ---------------------------------------------------------------
-
-// p5 runs preload first and waits until every picture has arrived,
-// so we never try to draw a picture that is still loading.
-function preload() {
-  cutouts = FILES.map(file => loadImage(file));
-  oneOffs = ONE_OFFS.map(file => loadImage(file));
-}
 
 function setup() {
   createCanvas(windowWidth * PAGE, windowHeight * PAGE);
@@ -89,7 +47,6 @@ function setup() {
   // WHY: less work for the computer, and nothing to keep track of over time.
   noLoop();
 
-  deal();
   connect();
   buildGallery();
   window.scrollTo((width - windowWidth) / 2, (height - windowHeight) / 2);
@@ -97,52 +54,8 @@ function setup() {
 
 
 // ---------------------------------------------------------------
-// 4. DEALING THE PIECES (the "cut and paste")
+// 4. ADDING YOUR OWN PNGs (the button in the corner)
 // ---------------------------------------------------------------
-
-// Makes a fresh collage. Positions and sizes are saved as shares of
-// the page (0 to 1), not pixels.
-// WHY: if the window changes size, the collage still fits, with no extra code.
-function deal() {
-  pieces = [];
-
-  // Every landscape PNG gets one copy of each size.
-  for (const img of cutouts) addRepeated(img);
-
-  // The anchor: the very first piece sits in the middle, straight and solid.
-  // WHY: a pile of overlapping pieces needs one calm piece the eye lands on
-  // first. Everything else is then read as arranged around it.
-  pieces[0].x = 0.5;
-  pieces[0].y = 0.5;
-  pieces[0].angle = 0;
-  pieces[0].alpha = 1;
-
-  // The one-of-a-kind pieces go in after, one copy each.
-  for (const img of oneOffs) addOneOff(img);
-
-  pieces.forEach((p, i) => p.id = i);
-  redraw();
-}
-
-// Pastes one PNG as repeated, multiplied pieces: one copy per size.
-// WHY its own function: deal() uses it for the landscapes, and the
-// "add PNG" button uses it for yours. One recipe, used twice.
-function addRepeated(img) {
-  for (const size of SIZES) {
-    // unshift = put at the START of the list (push would put it at the end).
-    // WHY: pieces are drawn in list order, so the start is the bottom of
-    // the pile. That keeps every new landscape UNDER the cat. For the
-    // multiplied pieces the order changes nothing, so this costs nothing.
-    pieces.unshift({
-      img: img,
-      x: random(0.15, 0.85),        // spread over the page, but not hanging off the edge
-      y: random(0.15, 0.85),
-      size: size,
-      angle: random(-TILT, TILT),
-      alpha: random(FAINTEST, 1),
-    });
-  }
-}
 
 // Pastes one PNG once, solid, on top.
 // push = put at the END of the list, so it is drawn last, on top of
@@ -161,22 +74,14 @@ function addOneOff(img) {
 }
 
 
-// ---------------------------------------------------------------
-// 4b. ADDING YOUR OWN PNGs (the two buttons in the corner)
-// ---------------------------------------------------------------
-
-// Called by the buttons in index.html. "files" are the PNGs you picked,
-// "list" is cutouts or oneOffs, "add" is addRepeated or addOneOff.
-// WHY the list too: deal() (Space) rebuilds the page from those two
-// lists. Putting your PNG in the list means it survives a new collage.
-function addPngs(files, list, add) {
+// Called by the button in index.html with the PNGs you picked.
+function addPngs(files) {
   for (const file of files) {
     // The browser gives the picked file a temporary web address, so
     // p5 can load it exactly like a file from the cutouts folder.
     // The PNG never leaves your computer.
     loadImage(URL.createObjectURL(file), img => {
-      list.push(img);
-      add(img);      // paste it on the current page, without reshuffling the rest
+      addOneOff(img);
       redraw();
     });
   }
@@ -356,7 +261,7 @@ function mouseReleased() {
 // 7. KEYS AND WINDOW
 // ---------------------------------------------------------------
 function keyPressed() {
-  if (key === ' ') { deal(); sendLayout(); };                              // space: throw the pieces again
+  if (key === ' ') { pieces = []; sendLayout(); redraw(); }          // space: clear the page
   if (key === 's' || key === 'S') saveCanvas('patchwork9', 'png');   // S: keep this one
 }
 
@@ -383,12 +288,8 @@ function connect() {
 
   socket.on('layout', data => {
     if (!data) return sendLayout();
-    deal();
-    const dealt = pieces;
-    pieces = data
-      .map(d => d.src ? pieceFromData(d)                         // pasted from the gallery
-                      : dealt[d.id] && Object.assign(dealt[d.id], d))  // part of the dealt collage
-      .filter(p => p);
+    // Only gallery pieces are shared (old starting-collage pieces are dropped).
+    pieces = data.filter(d => d.src).map(pieceFromData);
     redraw();
   });
 

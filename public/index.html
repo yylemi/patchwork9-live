@@ -45,14 +45,14 @@
 </head>
 <body>
   <div id="help">
-    Drag a piece to move it. Space: new collage. S: save as PNG.
+    Drag a piece to move it. Space: clear the page. S: save as PNG.
     <!-- Clicking the word opens the file picker hidden inside it.
          "multiple" lets you pick several PNGs at once.
          onchange runs once you have picked: it hands the files to sketch.js.
          value = '' empties the picker, so the same PNG can be added twice. -->
     <label>Add PNG cutout (unique)
       <input type="file" accept="image/png" multiple
-             onchange="addPngs(this.files, oneOffs, addOneOff); this.value = ''">
+             onchange="addPngs(this.files); this.value = ''">
     </label>
     ·
     <a onclick="document.getElementById('gallery').classList.toggle('open')">Gallery</a>
